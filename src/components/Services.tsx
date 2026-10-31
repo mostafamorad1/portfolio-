@@ -1,7 +1,7 @@
 "use client";
 
-import React, { useState, useRef, useEffect } from "react";
-import { motion, AnimatePresence, LayoutGroup } from "framer-motion";
+import React, { useState } from "react";
+import { motion, AnimatePresence } from "framer-motion";
 import { useThemeLanguage } from "@/context/ThemeLanguageContext";
 import {
   Layers,
@@ -431,28 +431,8 @@ export default function Services() {
   const isAr = language === "ar";
 
   const [activeTab, setActiveTab] = useState<TabId>("portfolio-dev");
-  const [hoveredTab, setHoveredTab] = useState<TabId | null>(null);
   const [isPricingOpen, setIsPricingOpen] = useState(false);
   const [selectedCategory, setSelectedCategory] = useState<string>("portfolio");
-
-  // Ref & width for dynamic single-path SVG background
-  const navContainerRef = useRef<HTMLDivElement>(null);
-  const [navWidth, setNavWidth] = useState<number>(680);
-
-  useEffect(() => {
-    if (!navContainerRef.current) return;
-    const el = navContainerRef.current;
-    const updateWidth = () => {
-      if (el) {
-        setNavWidth(Math.max(el.offsetWidth, 360));
-      }
-    };
-    updateWidth();
-
-    const ro = new ResizeObserver(updateWidth);
-    ro.observe(el);
-    return () => ro.disconnect();
-  }, []);
 
   // 4 Services in top row
   const mainTabs: { id: Exclude<TabId, "all">; label: Record<"en" | "ar", string>; icon: React.ElementType }[] = [
@@ -489,217 +469,125 @@ export default function Services() {
     setIsPricingOpen(true);
   };
 
-  // Dimensions for continuous unified SVG path:
-  // Top bar height = 50px, Bottom tab height = 38px, Tab width = 160px
-  const H1 = 50;
-  const H2 = 38;
-  const totalH = H1 + H2;
-  const tabW = 160;
-  const Rtop = 24;
-  const Rcurve = 18;
-  const Rtab = 16;
-  const W = navWidth;
-
-  const X1 = Math.max((W - tabW) / 2, Rtop + Rcurve);
-  const X2 = X1 + tabW;
-
-  // Single continuous outline path - Zero seams, zero dividing lines!
-  const unifiedPath = `
-    M ${Rtop},0
-    L ${W - Rtop},0
-    A ${Rtop},${Rtop} 0 0 1 ${W},${Rtop}
-    L ${W},${H1 - Rtop}
-    A ${Rtop},${Rtop} 0 0 1 ${W - Rtop},${H1}
-    L ${X2 + Rcurve},${H1}
-    Q ${X2},${H1} ${X2},${H1 + Rcurve}
-    L ${X2},${H1 + H2 - Rtab}
-    A ${Rtab},${Rtab} 0 0 1 ${X2 - Rtab},${totalH}
-    L ${X1 + Rtab},${totalH}
-    A ${Rtab},${Rtab} 0 0 1 ${X1},${H1 + H2 - Rtab}
-    L ${X1},${H1 + Rcurve}
-    Q ${X1},${H1} ${X1 - Rcurve},${H1}
-    L ${Rtop},${H1}
-    A ${Rtop},${Rtop} 0 0 1 0,${H1 - Rtop}
-    L 0,${Rtop}
-    A ${Rtop},${Rtop} 0 0 1 ${Rtop},0
-    Z
-  `.trim().replace(/\s+/g, " ");
-
   const singleService = serviceCardsData.find((card) => card.id === activeTab);
 
   return (
     <section id="services" className="py-20 md:py-28 relative scroll-mt-20 md:scroll-mt-24">
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-        {/* Section Header */}
-        <div className="text-center max-w-3xl mx-auto mb-10">
-          <div className="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full text-xs font-semibold bg-indigo-50 dark:bg-slate-800/80 text-indigo-600 dark:text-cyan-300 border border-indigo-200/60 dark:border-slate-700/80 mb-3.5 shadow-sm">
-            <Layers className="w-3.5 h-3.5 text-indigo-500 dark:text-cyan-400" aria-hidden="true" />
-            <span className="uppercase tracking-wider">{services.title}</span>
-          </div>
-          <h2 className="text-3xl sm:text-4xl font-extrabold text-slate-900 dark:text-white tracking-tight">
-            {services.title}
-          </h2>
-          <p className="mt-3 text-sm sm:text-base text-slate-600 dark:text-slate-400 max-w-2xl mx-auto leading-relaxed">
-            {services.subtitle}
-          </p>
+        {/* ===== Redesigned Section Header ===== */}
+        <div className="relative max-w-4xl mx-auto mb-12 text-center">
+          {/* Ambient aurora behind header */}
+          <div
+            className="absolute left-1/2 -top-10 -translate-x-1/2 w-[34rem] h-48 rounded-full bg-gradient-to-r from-indigo-500/20 via-fuchsia-500/10 to-cyan-400/20 blur-3xl pointer-events-none"
+            aria-hidden="true"
+          />
 
-          {/* Pricing Plans Direct Button */}
-          <div className="mt-6 flex items-center justify-center">
-            <motion.button
-              whileHover={{ scale: 1.03 }}
-              whileTap={{ scale: 0.98 }}
+          <motion.div
+            initial={{ opacity: 0, y: 10 }}
+            whileInView={{ opacity: 1, y: 0 }}
+            viewport={{ once: true }}
+            transition={{ duration: 0.4 }}
+            className="relative inline-flex items-center gap-2 text-[11px] sm:text-xs font-bold uppercase tracking-[0.28em] text-indigo-600 dark:text-cyan-400 mb-4"
+          >
+            <span className="h-px w-8 bg-gradient-to-r from-transparent to-indigo-500 dark:to-cyan-400" />
+            <span>{isAr ? "ماذا أقدم" : "What I Offer"}</span>
+            <span className="h-px w-8 bg-gradient-to-l from-transparent to-indigo-500 dark:to-cyan-400" />
+          </motion.div>
+
+          <motion.h2
+            initial={{ opacity: 0, y: 14 }}
+            whileInView={{ opacity: 1, y: 0 }}
+            viewport={{ once: true }}
+            transition={{ duration: 0.5, delay: 0.05 }}
+            className="relative text-4xl sm:text-5xl lg:text-6xl font-extrabold tracking-tight leading-[1.05] text-slate-900 dark:text-white"
+          >
+            {isAr ? (
+              <>
+                خدمات{" "}
+                <span className="bg-gradient-to-r from-indigo-500 via-fuchsia-500 to-cyan-400 bg-clip-text text-transparent">
+                  رقمية متكاملة
+                </span>
+              </>
+            ) : (
+              <>
+                Services &{" "}
+                <span className="bg-gradient-to-r from-indigo-500 via-fuchsia-500 to-cyan-400 bg-clip-text text-transparent">
+                  Solutions
+                </span>
+              </>
+            )}
+          </motion.h2>
+
+          <motion.p
+            initial={{ opacity: 0, y: 14 }}
+            whileInView={{ opacity: 1, y: 0 }}
+            viewport={{ once: true }}
+            transition={{ duration: 0.5, delay: 0.1 }}
+            className="relative mt-4 text-sm sm:text-base text-slate-600 dark:text-slate-400 max-w-2xl mx-auto leading-relaxed"
+          >
+            {services.subtitle}
+          </motion.p>
+
+          {/* Pricing CTA */}
+          <motion.div
+            initial={{ opacity: 0, y: 12 }}
+            whileInView={{ opacity: 1, y: 0 }}
+            viewport={{ once: true }}
+            transition={{ duration: 0.4, delay: 0.15 }}
+            className="relative mt-6 flex justify-center"
+          >
+            <button
               onClick={() => handleOpenPricing(selectedCategory || "portfolio")}
-              className="inline-flex items-center gap-2.5 px-6 py-2.5 rounded-2xl bg-gradient-to-r from-indigo-600 via-indigo-700 to-indigo-800 dark:from-cyan-500 dark:via-blue-600 dark:to-indigo-600 text-white font-bold text-xs sm:text-sm shadow-md shadow-indigo-600/20 dark:shadow-cyan-500/15 hover:shadow-lg transition-all border border-indigo-400/25 group cursor-pointer"
+              className="group inline-flex items-center gap-2 px-5 py-2.5 rounded-full text-xs sm:text-sm font-semibold bg-white dark:bg-slate-800 text-slate-700 dark:text-slate-200 border border-slate-200 dark:border-slate-700 hover:border-indigo-400 dark:hover:border-indigo-500 hover:text-indigo-600 dark:hover:text-indigo-400 shadow-xs hover:shadow-sm transition-all duration-200 cursor-pointer"
             >
-              <Sparkles className="w-4 h-4 text-amber-300 animate-pulse" />
+              <Sparkles className="w-4 h-4 text-indigo-500 dark:text-indigo-400" aria-hidden="true" />
               <span>{services.viewPricing || (isAr ? "عرض باقات وخطط الأسعار" : "View Pricing Plans")}</span>
               {isAr ? (
-                <ArrowLeft className="w-3.5 h-3.5 group-hover:-translate-x-1 transition-transform" />
+                <ArrowLeft className="w-3.5 h-3.5 transition-transform duration-200 group-hover:-translate-x-1" />
               ) : (
-                <ArrowRight className="w-3.5 h-3.5 group-hover:translate-x-1 transition-transform" />
+                <ArrowRight className="w-3.5 h-3.5 transition-transform duration-200 group-hover:translate-x-1" />
               )}
-            </motion.button>
-          </div>
+            </button>
+          </motion.div>
         </div>
 
-        {/* Unified Continuous Snake Navbar with Curved "All Services" Tab and Magnetic Pull Animation */}
-        <div className="flex justify-center mb-12 w-full overflow-x-auto py-2 no-scrollbar">
-          <LayoutGroup id="servicesUnifiedNavbar">
-            <div
-              id="servicesSubNav"
-              ref={navContainerRef}
-              className="relative inline-flex flex-col items-center select-none shrink-0"
-              style={{ width: "fit-content", minHeight: `${totalH}px` }}
-              onMouseLeave={() => setHoveredTab(null)}
-            >
-              {/* Single Continuous SVG Boundary - Zero Seams & Zero Dividing Lines */}
-              <svg
-                width={W}
-                height={totalH}
-                viewBox={`0 0 ${W} ${totalH}`}
-                className="absolute inset-0 pointer-events-none -z-10 drop-shadow-md"
-                aria-hidden="true"
-              >
-                <defs>
-                  <clipPath id="unifiedNavbarCurveClip">
-                    <path d={unifiedPath} />
-                  </clipPath>
-                </defs>
-                <path
-                  d={unifiedPath}
-                  className="fill-slate-100/95 dark:fill-slate-900/95 stroke-slate-200/90 dark:stroke-slate-800/90"
-                  strokeWidth="1.5"
-                  strokeLinejoin="round"
-                />
-              </svg>
+        {/* ===== Clean, Simple Segmented Filter Bar ===== */}
+        <div className="flex justify-center mb-10 md:mb-14 px-2">
+          <div
+            id="servicesSubNav"
+            role="tablist"
+            aria-label={services.title}
+            className="inline-flex flex-wrap sm:flex-nowrap items-center justify-center p-1.5 rounded-full bg-slate-100/90 dark:bg-slate-800/80 border border-slate-200/90 dark:border-slate-700/80 shadow-sm backdrop-blur-md gap-1 max-w-full"
+          >
+            {[allTab, ...mainTabs].map((tab) => {
+              const Icon = tab.icon;
+              const isSelected = activeTab === tab.id;
 
-              {/* Row 1: The 4 Main Category Tabs (NEVER WRAP) */}
-              <div
-                className="flex items-center justify-center flex-nowrap whitespace-nowrap gap-1 sm:gap-2 px-3"
-                style={{ height: `${H1}px` }}
-              >
-                {mainTabs.map((tab) => {
-                  const Icon = tab.icon;
-                  const currentDisplayTab = hoveredTab ?? activeTab;
-                  const isPillHere = currentDisplayTab === tab.id;
-                  const isSelected = activeTab === tab.id;
-
-                  return (
-                    <button
-                      key={tab.id}
-                      onClick={() => {
-                        setActiveTab(tab.id);
-                      }}
-                      onMouseEnter={() => setHoveredTab(tab.id)}
-                      className={`relative px-2.5 sm:px-4 py-1.5 sm:py-2 rounded-xl sm:rounded-2xl text-[11px] sm:text-xs md:text-sm font-bold transition-colors flex items-center gap-1.5 sm:gap-2 shrink-0 cursor-pointer ${
-                        isPillHere
-                          ? "text-indigo-600 dark:text-cyan-400"
-                          : isSelected
-                          ? "text-indigo-500/90 dark:text-cyan-300/90"
-                          : "text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white"
-                      }`}
-                    >
-                      {/* Active / Hover Gliding Pill */}
-                      {isPillHere && (
-                        <motion.div
-                          layoutId="activeServiceSnakePill"
-                          transition={{
-                            type: "spring",
-                            stiffness: 400,
-                            damping: 30,
-                            mass: 0.6,
-                          }}
-                          className="absolute inset-0 bg-white dark:bg-slate-800 rounded-xl sm:rounded-2xl shadow-md border border-slate-200/90 dark:border-slate-700/90 -z-10"
-                        />
-                      )}
-
-                      <Icon className="w-4 h-4 shrink-0" aria-hidden="true" />
-                      <span>{tab.label[language]}</span>
-
-                      {/* Subtle anchor indicator showing currently selected service when hovering other tabs */}
-                      {isSelected && !isPillHere && (
-                        <span className="w-1.5 h-1.5 rounded-full bg-indigo-500 dark:bg-cyan-400 animate-pulse ms-0.5" />
-                      )}
-                    </button>
-                  );
-                })}
-              </div>
-
-              {/* Row 2: Centered "All Services" Tab with Downward Seamless Curve */}
-              <div
-                className="flex items-center justify-center"
-                style={{ height: `${H2}px`, width: `${tabW}px` }}
-              >
-                {(() => {
-                  const currentDisplayTab = hoveredTab ?? activeTab;
-                  const isPillHere = currentDisplayTab === "all";
-                  const isSelected = activeTab === "all";
-
-                  return (
-                    <button
-                      onClick={() => {
-                        setActiveTab("all");
-                      }}
-                      onMouseEnter={() => setHoveredTab("all")}
-                      className={`relative w-full h-full flex items-center justify-center gap-2 rounded-b-2xl text-xs sm:text-sm font-bold transition-colors cursor-pointer ${
-                        isPillHere
-                          ? "text-indigo-600 dark:text-cyan-400"
-                          : isSelected
-                          ? "text-indigo-500/90 dark:text-cyan-300/90"
-                          : "text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white"
-                      }`}
-                    >
-                      {/* Active / Hover Gliding Pill on All Services */}
-                      {isPillHere && (
-                        <motion.div
-                          layoutId="activeServiceSnakePill"
-                          transition={{
-                            type: "spring",
-                            stiffness: 400,
-                            damping: 30,
-                            mass: 0.6,
-                          }}
-                          className="absolute inset-x-2 inset-y-1 bg-white dark:bg-slate-800 rounded-xl shadow-md border border-slate-200/90 dark:border-slate-700/90 -z-10"
-                        />
-                      )}
-
-                      <Layers
-                        className={`w-3.5 h-3.5 transition-transform ${
-                          isPillHere ? "text-indigo-600 dark:text-cyan-400 scale-110" : ""
-                        }`}
-                      />
-                      <span>{allTab.label[language]}</span>
-
-                      {/* Subtle anchor indicator if All Services is selected while hovering top row */}
-                      {isSelected && !isPillHere && (
-                        <span className="w-1.5 h-1.5 rounded-full bg-indigo-500 dark:bg-cyan-400 animate-pulse ms-0.5" />
-                      )}
-                    </button>
-                  );
-                })()}
-              </div>
-            </div>
-          </LayoutGroup>
+              return (
+                <button
+                  key={tab.id}
+                  role="tab"
+                  aria-selected={isSelected}
+                  onClick={() => setActiveTab(tab.id)}
+                  className={`relative flex items-center justify-center gap-2 px-4 sm:px-5 py-2 sm:py-2.5 rounded-full text-xs sm:text-sm font-semibold whitespace-nowrap cursor-pointer transition-colors duration-200 outline-none focus-visible:ring-2 focus-visible:ring-indigo-500 ${
+                    isSelected
+                      ? "text-white font-bold"
+                      : "text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white"
+                  }`}
+                >
+                  {isSelected && (
+                    <motion.div
+                      layoutId="servicesActiveTabIndicator"
+                      className="absolute inset-0 rounded-full bg-indigo-600 dark:bg-indigo-500 shadow-md shadow-indigo-600/30"
+                      transition={{ type: "spring", stiffness: 450, damping: 32 }}
+                    />
+                  )}
+                  <Icon className="w-4 h-4 relative z-10 shrink-0" aria-hidden="true" />
+                  <span className="relative z-10">{tab.label[language]}</span>
+                </button>
+              );
+            })}
+          </div>
         </div>
 
         {/* Content View: Single Service (Heroic Executive Card) VS All Services (2x2 Quadrants Square) */}

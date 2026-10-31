@@ -17,148 +17,525 @@ import {
 
 function TargetWithArrowIcon({ className }: { className?: string }) {
   return (
-    <svg viewBox="0 0 200 200" fill="none" className={className} aria-hidden="true">
+    <svg viewBox="0 0 200 200" fill="none" className={`dart-target-svg ${className || ""}`} aria-hidden="true">
       <defs>
-        <filter id="neonBlurGlow" x="-30%" y="-30%" width="160%" height="160%">
+        {/* UserSpaceOnUse prevents any clipping on thin lines, rotating rings, or small stars */}
+        <filter id="neonBlurGlow" filterUnits="userSpaceOnUse" x="-30" y="-30" width="260" height="260">
           <feGaussianBlur stdDeviation="4.5" result="blur" />
           <feComposite in="SourceGraphic" in2="blur" operator="over" />
         </filter>
+        <filter id="softStarGlow" filterUnits="userSpaceOnUse" x="-30" y="-30" width="260" height="260">
+          <feGaussianBlur stdDeviation="2.2" result="blur" />
+          <feComposite in="SourceGraphic" in2="blur" operator="over" />
+        </filter>
         <radialGradient id="targetBackdropGlow" cx="50%" cy="50%" r="50%">
-          <stop offset="0%" stopColor="#38bdf8" stopOpacity="0.25" />
-          <stop offset="50%" stopColor="#818cf8" stopOpacity="0.1" />
+          <stop offset="0%" stopColor="#38bdf8" stopOpacity="0.28" />
+          <stop offset="50%" stopColor="#818cf8" stopOpacity="0.12" />
           <stop offset="100%" stopColor="transparent" stopOpacity="0" />
         </radialGradient>
         <radialGradient id="coreCyanGlow" cx="35%" cy="35%" r="65%">
-          <stop offset="0%" stopColor="#bae6fd" />
-          <stop offset="45%" stopColor="#06b6d4" />
+          <stop offset="0%" stopColor="#e0f2fe" />
+          <stop offset="40%" stopColor="#06b6d4" />
           <stop offset="100%" stopColor="#2563eb" />
         </radialGradient>
         <radialGradient id="tailAura" cx="50%" cy="50%" r="50%">
-          <stop offset="0%" stopColor="#38bdf8" stopOpacity="0.5" />
-          <stop offset="60%" stopColor="#818cf8" stopOpacity="0.15" />
+          <stop offset="0%" stopColor="#38bdf8" stopOpacity="0.55" />
+          <stop offset="60%" stopColor="#a855f7" stopOpacity="0.2" />
           <stop offset="100%" stopColor="transparent" stopOpacity="0" />
         </radialGradient>
+        {/* High-contrast multi-stop gradients so rotating rings create a liquid neon flow */}
         <linearGradient id="purpleRingGrad" x1="0%" y1="0%" x2="100%" y2="100%">
-          <stop offset="0%" stopColor="#e879f9" />
-          <stop offset="100%" stopColor="#7c3aed" />
+          <stop offset="0%" stopColor="#f5d0fe" />
+          <stop offset="30%" stopColor="#e879f9" />
+          <stop offset="70%" stopColor="#9333ea" />
+          <stop offset="100%" stopColor="#4c1d95" />
         </linearGradient>
         <linearGradient id="blueRingGrad" x1="0%" y1="0%" x2="100%" y2="100%">
-          <stop offset="0%" stopColor="#38bdf8" />
-          <stop offset="100%" stopColor="#1d4ed8" />
+          <stop offset="0%" stopColor="#cffafe" />
+          <stop offset="35%" stopColor="#38bdf8" />
+          <stop offset="75%" stopColor="#2563eb" />
+          <stop offset="100%" stopColor="#1e3a8a" />
         </linearGradient>
-        <linearGradient id="arrowShaftGradient" x1="100%" y1="0%" x2="0%" y2="0%">
-          <stop offset="0%" stopColor="#ffffff" />
-          <stop offset="50%" stopColor="#e0f2fe" />
-          <stop offset="100%" stopColor="#67e8f9" />
+        <linearGradient id="arrowShaftGradient" gradientUnits="userSpaceOnUse" x1="86" y1="0" x2="0" y2="0">
+          <stop offset="0%" stopColor="#38bdf8" stopOpacity="0.15" />
+          <stop offset="45%" stopColor="#67e8f9" stopOpacity="0.65" />
+          <stop offset="100%" stopColor="#ffffff" stopOpacity="0.95" />
         </linearGradient>
         <linearGradient id="fletchCyan" x1="0%" y1="0%" x2="100%" y2="100%">
-          <stop offset="0%" stopColor="#67e8f9" />
+          <stop offset="0%" stopColor="#a5f3fc" />
+          <stop offset="45%" stopColor="#38bdf8" />
           <stop offset="100%" stopColor="#0284c7" />
         </linearGradient>
         <linearGradient id="fletchPurple" x1="0%" y1="0%" x2="100%" y2="100%">
-          <stop offset="0%" stopColor="#e879f9" />
-          <stop offset="100%" stopColor="#7e22ce" />
+          <stop offset="0%" stopColor="#f5d0fe" />
+          <stop offset="45%" stopColor="#c084fc" />
+          <stop offset="100%" stopColor="#6b21a8" />
         </linearGradient>
       </defs>
 
-      {/* Ambient Radial Halo */}
-      <circle cx="95" cy="100" r="90" fill="url(#targetBackdropGlow)" />
+      <style>{`
+        /* ================= 3D TARGET LEVITATION & LIQUID NEON RINGS ================= */
+        .dart-floating-assembly {
+          animation: dartBoardFloat 4.2s ease-in-out infinite;
+        }
 
-      {/* Outer Metallic Base Disc */}
-      <circle cx="95" cy="100" r="80" fill="#090d18" stroke="#1c273c" strokeWidth="2.5" />
-      <circle cx="95" cy="100" r="70" fill="none" stroke="#121a2d" strokeWidth="8" />
+        /* Rotating the rings orbits their diagonal gradients like liquid neon light */
+        .dart-purple-ring-spin {
+          transform-origin: 95px 100px;
+          animation: ringOrbitCW 6.5s linear infinite;
+        }
 
-      {/* Ring 1: Glowing Purple / Indigo Ring */}
-      <circle
-        cx="95"
-        cy="100"
-        r="57"
-        fill="none"
-        stroke="url(#purpleRingGrad)"
-        strokeWidth="8"
-        filter="url(#neonBlurGlow)"
-      />
+        .dart-blue-ring-spin {
+          transform-origin: 95px 100px;
+          animation: ringOrbitCCW 4.8s linear infinite;
+        }
 
-      {/* Deep Groove Between Rings */}
-      <circle cx="95" cy="100" r="47" fill="none" stroke="#090d18" strokeWidth="6" />
+        .dart-bullseye-pulse {
+          transform-origin: 95px 100px;
+          animation: bullseyeBreath 2.4s ease-in-out infinite;
+        }
 
-      {/* Ring 2: Glowing Electric Blue Ring */}
-      <circle
-        cx="95"
-        cy="100"
-        r="38"
-        fill="none"
-        stroke="url(#blueRingGrad)"
-        strokeWidth="9"
-        filter="url(#neonBlurGlow)"
-      />
+        /* ================= ARROW & CHEVRONS FLUID MOTION ================= */
+        /* Whole arrow assembly glides smoothly in & out toward the bullseye */
+        .dart-arrow-strike {
+          animation: arrowMagneticGlide 2.4s cubic-bezier(0.4, 0, 0.2, 1) infinite;
+        }
 
-      {/* Inner Groove */}
-      <circle cx="95" cy="100" r="26" fill="none" stroke="#090d18" strokeWidth="5" />
+        /* Synchronized harmonic wave across the chevrons (pure translation, zero distortion) */
+        .dart-chevron-front-wave {
+          animation: chevronWave 2.4s ease-in-out infinite;
+        }
 
-      {/* Bullseye Core (Radiant Cyan Core) */}
-      <circle
-        cx="95"
-        cy="100"
-        r="17"
-        fill="url(#coreCyanGlow)"
-        filter="url(#neonBlurGlow)"
-      />
+        .dart-chevron-rear-wave {
+          animation: chevronWave 2.4s ease-in-out 0.18s infinite;
+        }
 
-      {/* ================= MATHEMATICALLY PERFECT 3D ARROW ================= */}
-      {/* Rotated directly along the 45-degree trajectory into center (95, 100) */}
-      <g transform="translate(95, 100) rotate(-45)">
-        {/* Tail Ambient Atmospheric Glow */}
-        <ellipse cx="72" cy="0" rx="18" ry="14" fill="url(#tailAura)" filter="url(#neonBlurGlow)" />
+        .dart-nock-wave {
+          animation: chevronWave 2.4s ease-in-out 0.34s infinite;
+        }
 
-        {/* Arrow Shaft (Solid luminous line) */}
-        <line
-          x1="2"
-          y1="0"
-          x2="88"
-          y2="0"
-          stroke="url(#arrowShaftGradient)"
-          strokeWidth="3.2"
-          strokeLinecap="round"
+        /* Ghost energy chevron shooting from the feathers down into the bullseye */
+        .dart-energy-pulse-chevron {
+          animation: shootEnergyToCenter 2.4s cubic-bezier(0.25, 0.8, 0.25, 1) infinite;
+        }
+
+        .dart-laser-bolt {
+          stroke-dasharray: 14 80;
+          animation: laserBoltShoot 2.4s cubic-bezier(0.3, 0.7, 0.3, 1) infinite;
+        }
+
+        /* Bullseye impact ring expanding cleanly inside the cyan core */
+        .dart-center-impact-ring {
+          animation: centerImpactRipple 2.4s ease-out infinite;
+        }
+
+        /* ================= ORBITING & TWINKLING STARS AROUND DART ================= */
+        .dart-star-1 {
+          transform-origin: 22px 50px;
+          animation: starFloatTwinkleA 3.2s ease-in-out infinite;
+        }
+        .dart-star-2 {
+          transform-origin: 166px 36px;
+          animation: starFloatTwinkleB 2.7s ease-in-out 0.5s infinite;
+        }
+        .dart-star-3 {
+          transform-origin: 172px 155px;
+          animation: starFloatTwinkleA 3.5s ease-in-out 1.1s infinite;
+        }
+        .dart-star-4 {
+          transform-origin: 26px 142px;
+          animation: starFloatTwinkleB 2.9s ease-in-out 0.8s infinite;
+        }
+        .dart-star-5 {
+          transform-origin: 182px 58px;
+          animation: starFloatTwinkleA 2.5s ease-in-out 1.5s infinite;
+        }
+        .dart-star-6 {
+          transform-origin: 58px 18px;
+          animation: starFloatTwinkleB 3.1s ease-in-out 0.3s infinite;
+        }
+
+        .dart-dust-1 {
+          animation: dustOrbitA 3.4s ease-in-out infinite;
+        }
+        .dart-dust-2 {
+          animation: dustOrbitB 3.8s ease-in-out 0.9s infinite;
+        }
+        .dart-dust-3 {
+          animation: dustOrbitA 2.9s ease-in-out 1.6s infinite;
+        }
+        .dart-dust-4 {
+          animation: dustOrbitB 3.2s ease-in-out 0.4s infinite;
+        }
+
+        /* ================= KEYFRAMES ================= */
+        @keyframes dartBoardFloat {
+          0%, 100% {
+            transform: translateY(0px);
+          }
+          50% {
+            transform: translateY(-4.5px);
+          }
+        }
+
+        @keyframes ringOrbitCW {
+          0% {
+            transform: rotate(0deg) scale(0.99);
+          }
+          50% {
+            transform: rotate(180deg) scale(1.02);
+          }
+          100% {
+            transform: rotate(360deg) scale(0.99);
+          }
+        }
+
+        @keyframes ringOrbitCCW {
+          0% {
+            transform: rotate(360deg) scale(1.02);
+          }
+          50% {
+            transform: rotate(180deg) scale(0.985);
+          }
+          100% {
+            transform: rotate(0deg) scale(1.02);
+          }
+        }
+
+        @keyframes bullseyeBreath {
+          0%, 100% {
+            transform: scale(0.96);
+          }
+          45% {
+            transform: scale(1.08);
+          }
+        }
+
+        @keyframes arrowMagneticGlide {
+          0%, 100% {
+            transform: translateX(2px);
+          }
+          40% {
+            transform: translateX(-3.5px);
+          }
+          65% {
+            transform: translateX(0.8px);
+          }
+        }
+
+        @keyframes chevronWave {
+          0%, 100% {
+            transform: translateX(0px);
+            opacity: 0.92;
+          }
+          40% {
+            transform: translateX(-2.2px);
+            opacity: 1;
+          }
+        }
+
+        @keyframes shootEnergyToCenter {
+          0% {
+            transform: translateX(0px);
+            opacity: 0;
+          }
+          15% {
+            opacity: 0.9;
+          }
+          55% {
+            transform: translateX(-44px);
+            opacity: 0;
+          }
+          100% {
+            transform: translateX(-44px);
+            opacity: 0;
+          }
+        }
+
+        @keyframes laserBoltShoot {
+          0% {
+            stroke-dashoffset: 14;
+            opacity: 0;
+          }
+          15% {
+            opacity: 1;
+          }
+          55% {
+            stroke-dashoffset: -52;
+            opacity: 0;
+          }
+          100% {
+            stroke-dashoffset: -52;
+            opacity: 0;
+          }
+        }
+
+        @keyframes centerImpactRipple {
+          0%, 30% {
+            transform: scale(0.5);
+            opacity: 0;
+          }
+          45% {
+            transform: scale(0.9);
+            opacity: 0.95;
+          }
+          85% {
+            transform: scale(1.85);
+            opacity: 0;
+          }
+          100% {
+            transform: scale(1.85);
+            opacity: 0;
+          }
+        }
+
+        @keyframes starFloatTwinkleA {
+          0%, 100% {
+            transform: translate(0px, 0px) scale(0.75) rotate(0deg);
+            opacity: 0.55;
+          }
+          50% {
+            transform: translate(-2px, -3.5px) scale(1.3) rotate(45deg);
+            opacity: 1;
+          }
+        }
+
+        @keyframes starFloatTwinkleB {
+          0%, 100% {
+            transform: translate(0px, 0px) scale(0.7) rotate(0deg);
+            opacity: 0.5;
+          }
+          50% {
+            transform: translate(2.5px, -2.5px) scale(1.35) rotate(-45deg);
+            opacity: 1;
+          }
+        }
+
+        @keyframes dustOrbitA {
+          0%, 100% {
+            transform: translate(0px, 0px);
+            opacity: 0.45;
+          }
+          50% {
+            transform: translate(-3.5px, -3px);
+            opacity: 1;
+          }
+        }
+
+        @keyframes dustOrbitB {
+          0%, 100% {
+            transform: translate(0px, 0px);
+            opacity: 0.4;
+          }
+          50% {
+            transform: translate(3.5px, -2.5px);
+            opacity: 1;
+          }
+        }
+
+        @media (prefers-reduced-motion: reduce) {
+          .dart-floating-assembly,
+          .dart-purple-ring-spin,
+          .dart-blue-ring-spin,
+          .dart-bullseye-pulse,
+          .dart-arrow-strike,
+          .dart-chevron-front-wave,
+          .dart-chevron-rear-wave,
+          .dart-nock-wave,
+          .dart-energy-pulse-chevron,
+          .dart-center-impact-ring,
+          .dart-star-1,
+          .dart-star-2,
+          .dart-star-3,
+          .dart-star-4,
+          .dart-star-5,
+          .dart-star-6,
+          .dart-dust-1,
+          .dart-dust-2,
+          .dart-dust-3,
+          .dart-dust-4 {
+            animation: none !important;
+          }
+        }
+      `}</style>
+
+      {/* ================= FLOATING DART TARGET & ARROW ASSEMBLY ================= */}
+      <g className="dart-floating-assembly">
+        {/* Ambient Radial Halo */}
+        <circle cx="95" cy="100" r="90" fill="url(#targetBackdropGlow)" />
+
+        {/* Outer Metallic Base Disc */}
+        <circle cx="95" cy="100" r="80" fill="#090d18" stroke="#1c273c" strokeWidth="2.5" />
+        <circle cx="95" cy="100" r="70" fill="none" stroke="#121a2d" strokeWidth="8" />
+
+        {/* Ring 1: Glowing Purple / Indigo Ring (Liquid Neon Orbit) */}
+        <circle
+          cx="95"
+          cy="100"
+          r="57"
+          fill="none"
+          stroke="url(#purpleRingGrad)"
+          strokeWidth="8"
           filter="url(#neonBlurGlow)"
+          className="dart-purple-ring-spin"
         />
 
-        {/* Front Fletching Tier (Aerodynamic swept-back chevrons) */}
-        {/* Top cyan wing */}
-        <polygon points="50,0 62,-7.5 70,-7.5 60,0" fill="url(#fletchCyan)" />
-        {/* Bottom purple wing */}
-        <polygon points="50,0 62,7.5 70,7.5 60,0" fill="url(#fletchPurple)" />
+        {/* Deep Groove Between Rings (Kept 100% crisp dark for 3D depth) */}
+        <circle cx="95" cy="100" r="47" fill="none" stroke="#090d18" strokeWidth="6" />
 
-        {/* Rear Fletching Tier (Slightly larger rear chevrons) */}
-        {/* Top cyan wing */}
-        <polygon points="64,0 76,-9 85,-9 75,0" fill="url(#fletchCyan)" />
-        {/* Bottom purple wing */}
-        <polygon points="64,0 76,9 85,9 75,0" fill="url(#fletchPurple)" />
+        {/* Ring 2: Glowing Electric Blue Ring (Counter-Orbiting Liquid Neon) */}
+        <circle
+          cx="95"
+          cy="100"
+          r="38"
+          fill="none"
+          stroke="url(#blueRingGrad)"
+          strokeWidth="9"
+          filter="url(#neonBlurGlow)"
+          className="dart-blue-ring-spin"
+        />
 
-        {/* Arrow Tail Nock (End Cap) */}
-        <path d="M 85,-2 L 91,-1.5 L 91,1.5 L 85,2 Z" fill="#38bdf8" />
-        <line x1="88" y1="-1" x2="88" y2="1" stroke="#090d18" strokeWidth="1.5" />
+        {/* Inner Groove */}
+        <circle cx="95" cy="100" r="26" fill="none" stroke="#090d18" strokeWidth="5" />
 
-        {/* Arrowhead (Sharp solid white point embedded in bullseye) */}
-        <polygon points="0,0 9,-3.5 6.5,0 9,3.5" fill="#ffffff" filter="url(#neonBlurGlow)" />
+        {/* Bullseye Core (Radiant Cyan Core) */}
+        <circle
+          cx="95"
+          cy="100"
+          r="17"
+          fill="url(#coreCyanGlow)"
+          filter="url(#neonBlurGlow)"
+          className="dart-bullseye-pulse"
+        />
 
-        {/* Bullseye Impact Flash */}
-        <circle cx="0" cy="0" r="3.5" fill="#ffffff" />
-        <circle cx="0" cy="0" r="7.5" fill="none" stroke="#67e8f9" strokeWidth="1.5" opacity="0.8" />
+        {/* ================= MATHEMATICALLY PERFECT 3D ARROW ================= */}
+        {/* Rotated directly along the 45-degree trajectory into center (95, 100) */}
+        <g transform="translate(95, 100) rotate(-45)">
+          {/* Bullseye Impact Flash & Ripple at (0, 0) */}
+          <circle
+            cx="0"
+            cy="0"
+            r="7.5"
+            fill="none"
+            stroke="#a5f3fc"
+            strokeWidth="1.6"
+            className="dart-center-impact-ring"
+          />
+          <circle cx="0" cy="0" r="3.5" fill="#ffffff" />
+          <circle cx="0" cy="0" r="7.5" fill="none" stroke="#67e8f9" strokeWidth="1.5" opacity="0.85" />
+
+          <g className="dart-arrow-strike">
+            {/* Tail Ambient Atmospheric Glow */}
+            <ellipse
+              cx="72"
+              cy="0"
+              rx="18"
+              ry="14"
+              fill="url(#tailAura)"
+              filter="url(#neonBlurGlow)"
+            />
+
+            {/* Zipping Laser Energy Bolt (Shoots from the chevrons into the bullseye without blocking the rings) */}
+            <line
+              x1="52"
+              y1="0"
+              x2="4"
+              y2="0.05"
+              stroke="url(#arrowShaftGradient)"
+              strokeWidth="2.4"
+              strokeLinecap="round"
+              filter="url(#softStarGlow)"
+              className="dart-laser-bolt"
+            />
+
+            {/* Cascading Energy Chevron Wave (الكام سهم اللي فوق بيتحركوا وبيبعتوا موجة للسنتر) */}
+            <g className="dart-energy-pulse-chevron" filter="url(#softStarGlow)">
+              <polygon points="48,0 58,-6.5 64,-6.5 55,0" fill="url(#fletchCyan)" />
+              <polygon points="48,0 58,6.5 64,6.5 55,0" fill="url(#fletchPurple)" />
+            </g>
+
+            {/* Front Fletching Tier (Aerodynamic swept-back chevrons - الأسهم الأمامية) */}
+            <g className="dart-chevron-front-wave">
+              {/* Top cyan wing */}
+              <polygon points="50,0 62,-7.5 70,-7.5 60,0" fill="url(#fletchCyan)" />
+              {/* Bottom purple wing */}
+              <polygon points="50,0 62,7.5 70,7.5 60,0" fill="url(#fletchPurple)" />
+            </g>
+
+            {/* Rear Fletching Tier (Slightly larger rear chevrons - الأسهم الخلفية) */}
+            <g className="dart-chevron-rear-wave">
+              {/* Top cyan wing */}
+              <polygon points="64,0 76,-9 85,-9 75,0" fill="url(#fletchCyan)" />
+              {/* Bottom purple wing */}
+              <polygon points="64,0 76,9 85,9 75,0" fill="url(#fletchPurple)" />
+            </g>
+
+            {/* Arrow Tail Nock (End Cap) */}
+            <g className="dart-nock-wave">
+              <path d="M 85,-2 L 91,-1.5 L 91,1.5 L 85,2 Z" fill="#38bdf8" />
+              <line x1="88" y1="-1" x2="88" y2="1" stroke="#090d18" strokeWidth="1.5" />
+            </g>
+
+            {/* Arrowhead (Sharp solid white point embedded in bullseye) */}
+            <polygon points="0,0 9,-3.5 6.5,0 9,3.5" fill="#ffffff" filter="url(#softStarGlow)" />
+          </g>
+        </g>
       </g>
 
-      {/* Ambient 4-Point Sparkles and Neon Dust */}
+      {/* ================= STARS & PARTICLES AROUND THE DART ONLY ================= */}
+      {/* Top-Left 4-Point Star (Cyan) */}
       <path
         d="M 22 45 Q 22 50 17 50 Q 22 50 22 55 Q 22 50 27 50 Q 22 50 22 45 Z"
         fill="#38bdf8"
+        filter="url(#softStarGlow)"
+        className="dart-star-1"
       />
+
+      {/* Top-Right 4-Point Star near the Arrow Fletching (Bright Cyan) */}
+      <path
+        d="M 166 31 Q 166 36 161 36 Q 166 36 166 41 Q 166 36 171 36 Q 166 36 166 31 Z"
+        fill="#67e8f9"
+        filter="url(#softStarGlow)"
+        className="dart-star-2"
+      />
+
+      {/* Bottom-Right 4-Point Star (Purple) */}
       <path
         d="M 172 150 Q 172 155 167 155 Q 172 155 172 160 Q 172 155 177 155 Q 172 155 172 150 Z"
         fill="#c084fc"
+        filter="url(#softStarGlow)"
+        className="dart-star-3"
       />
-      <circle cx="34" cy="155" r="1.5" fill="#38bdf8" opacity="0.8" />
-      <circle cx="168" cy="85" r="1.5" fill="#c084fc" opacity="0.8" />
-      <circle cx="135" cy="170" r="1" fill="#ffffff" opacity="0.6" />
+
+      {/* Bottom-Left 4-Point Star (Indigo / Violet) */}
+      <path
+        d="M 26 137 Q 26 142 21 142 Q 26 142 26 147 Q 26 142 31 142 Q 26 142 26 137 Z"
+        fill="#818cf8"
+        filter="url(#softStarGlow)"
+        className="dart-star-4"
+      />
+
+      {/* Upper-Right Secondary Sparkle near Arrow Tail */}
+      <path
+        d="M 182 54 Q 182 58 178 58 Q 182 58 182 62 Q 182 58 186 58 Q 182 58 182 54 Z"
+        fill="#f0abfc"
+        filter="url(#softStarGlow)"
+        className="dart-star-5"
+      />
+
+      {/* Top-Left Secondary Sparkle */}
+      <path
+        d="M 58 14 Q 58 18 54 18 Q 58 18 58 22 Q 58 18 62 18 Q 58 18 58 14 Z"
+        fill="#bae6fd"
+        filter="url(#softStarGlow)"
+        className="dart-star-6"
+      />
+
+      {/* Surrounding Ambient Dust Sparkles */}
+      <circle cx="34" cy="158" r="1.8" fill="#38bdf8" filter="url(#softStarGlow)" className="dart-dust-1" />
+      <circle cx="172" cy="88" r="1.8" fill="#c084fc" filter="url(#softStarGlow)" className="dart-dust-2" />
+      <circle cx="136" cy="172" r="1.6" fill="#ffffff" filter="url(#softStarGlow)" className="dart-dust-3" />
+      <circle cx="88" cy="16" r="1.5" fill="#67e8f9" filter="url(#softStarGlow)" className="dart-dust-4" />
     </svg>
   );
 }
@@ -520,8 +897,10 @@ export default function About() {
             <div className="relative z-10 flex flex-col md:flex-row items-center gap-6 sm:gap-8 lg:gap-10">
               {/* Left Side: Prominent 3D Bullseye Target with Arrow */}
               <div className="flex-shrink-0 flex items-center justify-center">
-                <div className="w-40 h-40 sm:w-48 sm:h-48 lg:w-52 lg:h-52 relative flex items-center justify-center">
-                  <TargetWithArrowIcon className="w-full h-full drop-shadow-[0_10px_25px_rgba(59,130,246,0.3)]" />
+                <div className="w-40 h-40 sm:w-48 sm:h-48 lg:w-52 lg:h-52 relative flex items-center justify-center group/target cursor-pointer">
+                  {/* Subtle Interactive Ambient Glow Backdrop */}
+                  <div className="absolute inset-0 rounded-full bg-gradient-to-tr from-cyan-500/10 via-purple-500/10 to-transparent blur-2xl opacity-60 group-hover/target:opacity-100 group-hover/target:scale-110 transition-all duration-700 pointer-events-none" />
+                  <TargetWithArrowIcon className="w-full h-full relative z-10 drop-shadow-[0_10px_25px_rgba(59,130,246,0.3)] group-hover/target:drop-shadow-[0_15px_35px_rgba(56,189,248,0.5)] transition-all duration-500" />
                 </div>
               </div>
 
