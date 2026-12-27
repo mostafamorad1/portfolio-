@@ -158,7 +158,7 @@ export default function Projects() {
                 <div
                   className={
                     isFeatured
-                      ? "lg:col-span-7 flex flex-col justify-between bg-slate-50/90 dark:bg-slate-950/60 border-b lg:border-b-0 lg:border-e border-slate-200 dark:border-slate-800 p-4 sm:p-6 gap-4"
+                      ? "lg:col-span-7 flex flex-col justify-center bg-slate-50/90 dark:bg-slate-950/60 border-b lg:border-b-0 lg:border-e border-slate-200 dark:border-slate-800 p-4 sm:p-6 gap-4"
                       : "relative w-full h-52 sm:h-60 bg-slate-100 dark:bg-slate-800 flex items-center justify-center overflow-hidden group"
                   }
                 >
@@ -338,7 +338,7 @@ export default function Projects() {
                       </div>
                     </div>
 
-                    {/* Expandable Details */}
+                    {/* Expandable Details (Inline on regular cards and mobile featured) */}
                     <AnimatePresence>
                       {isExpanded && (
                         <motion.div
@@ -346,7 +346,7 @@ export default function Projects() {
                           animate={{ height: "auto", opacity: 1 }}
                           exit={{ height: 0, opacity: 0 }}
                           transition={{ duration: 0.3 }}
-                          className="overflow-hidden"
+                          className={`overflow-hidden ${isFeatured ? "lg:hidden" : ""}`}
                         >
                           <div className="space-y-3 mb-4">
                             {/* Problem */}
@@ -448,6 +448,43 @@ export default function Projects() {
                     </div>
                   </div>
                 </div>
+
+                {/* Full-Width Expanded Case Study Drawer on Desktop for Flagship Card */}
+                {isFeatured && (
+                  <AnimatePresence>
+                    {isExpanded && (
+                      <motion.div
+                        initial={{ height: 0, opacity: 0 }}
+                        animate={{ height: "auto", opacity: 1 }}
+                        exit={{ height: 0, opacity: 0 }}
+                        transition={{ duration: 0.3 }}
+                        className="hidden lg:block lg:col-span-12 overflow-hidden border-t border-slate-200 dark:border-slate-800 bg-slate-50/70 dark:bg-slate-950/40"
+                      >
+                        <div className="grid grid-cols-2 gap-5 p-6 sm:p-8">
+                          <div className="p-4 rounded-2xl bg-white dark:bg-slate-900/90 border border-slate-200 dark:border-slate-800">
+                            <div className="flex items-center gap-2 text-xs font-bold text-slate-700 dark:text-slate-300 mb-2">
+                              <Target className="w-4 h-4 text-red-500 dark:text-red-400 shrink-0" />
+                              <span>{labels.problem}</span>
+                            </div>
+                            <p className="text-sm text-slate-600 dark:text-slate-400 leading-relaxed">
+                              {project.problem}
+                            </p>
+                          </div>
+
+                          <div className="p-4 rounded-2xl bg-white dark:bg-slate-900/90 border border-slate-200 dark:border-slate-800">
+                            <div className="flex items-center gap-2 text-xs font-bold text-slate-700 dark:text-slate-300 mb-2">
+                              <TrendingUp className="w-4 h-4 text-emerald-600 dark:text-emerald-400 shrink-0" />
+                              <span>{labels.result}</span>
+                            </div>
+                            <p className="text-sm text-slate-600 dark:text-slate-400 leading-relaxed">
+                              {project.result}
+                            </p>
+                          </div>
+                        </div>
+                      </motion.div>
+                    )}
+                  </AnimatePresence>
+                )}
               </motion.article>
             );
           })}
