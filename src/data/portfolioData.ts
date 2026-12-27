@@ -1,5 +1,10 @@
 export type Language = 'en' | 'ar';
 
+export interface ProjectGalleryItem {
+  src: string;
+  label: string;
+}
+
 export interface Project {
   id: string;
   title: string;
@@ -10,8 +15,11 @@ export interface Project {
   tools: string[];
   result: string;
   image: string;
+  gallery?: ProjectGalleryItem[];
+  highlights?: { label: string; value: string }[];
   link?: string;
   github?: string;
+  demoVideo?: string;
 }
 
 export interface ExperienceItem {
@@ -165,6 +173,12 @@ export interface PortfolioContent {
       tools: string;
       result: string;
       visitProject: string;
+      viewCode: string;
+      watchDemo: string;
+      viewDetails: string;
+      showLess: string;
+      featuredBadge: string;
+      expandImage: string;
     };
     items: Project[];
   };
@@ -561,8 +575,55 @@ export const portfolioContent: Record<Language, PortfolioContent> = {
         tools: "Technologies Used",
         result: "Measurable Impact & Result",
         visitProject: "Visit Live Project",
+        viewCode: "GitHub Repo",
+        watchDemo: "Watch Live Demo",
+        viewDetails: "View Full Details",
+        showLess: "Show Less",
+        featuredBadge: "Flagship Project",
+        expandImage: "Expand visual",
       },
       items: [
+        {
+          id: "olist-data-pipeline",
+          title: "Olist E-Commerce Data Integration & Analytics Pipeline",
+          tagline:
+            "End-to-end Medallion ETL pipeline orchestrated by Apache Airflow 3.4, PostgreSQL 16 Star Schema DW, and a 3-page USD Power BI Executive Dashboard",
+          problem:
+            "Raw Olist Brazilian marketplace exports (~5.97M rows across 9 CSV tables) suffered from broken encodings, stripped leading-zero zip codes, duplicate geolocation records, Portuguese-only categories, BRL currency volatility, and per-order customer IDs—making direct BI reporting inaccurate and impossible to scale incrementally.",
+          role: "Team Leader · Data & BI Engineer (DEPI Capstone)",
+          solution:
+            "Led a 5-engineer DEPI team to architect a containerized Medallion pipeline (Bronze → Silver → Gold) orchestrated via Apache Airflow 3.4 (LocalExecutor) and Docker Compose. Engineered fail-fast schema extraction + live BRL→USD conversion via the Frankfurter REST API (with atomic cache & offline fallback), row-level quarantine auditing (data/rejected/), high-throughput PostgreSQL 16 incremental loading (TEMP TABLE + COPY + change-detecting UPSERT), 30 automated quality checks with resilient Telegram KPI alerts, GitHub Actions CI/CD, and a 3-page Power BI report in PBIP/TMDL format with net-revenue DAX measures.",
+          tools: [
+            "Apache Airflow 3.4",
+            "Python & Pandas",
+            "PostgreSQL 16",
+            "Docker Compose",
+            "Power BI (PBIP/DAX)",
+            "PyArrow / Parquet",
+            "Star Schema",
+            "GitHub Actions CI/CD",
+            "pytest (96% cov)",
+            "Telegram Bot API",
+          ],
+          result:
+            "Processed ~5.97M raw multi-year records (2016–2025) into 1,031,196 idempotent fact_sales rows ($23.84M Net USD Revenue, 0 duplicates on re-runs), passing 30/30 post-load quality checks (>=98% USD-to-BRL payment reconciliation) and 77 automated CI tests (~96% code coverage) including live PostgreSQL integration verification.",
+          image: "/projects/olist/architecture.jpg",
+          gallery: [
+            { src: "/projects/olist/architecture.jpg", label: "Architecture" },
+            { src: "/projects/olist/executive-overview.jpg", label: "Executive BI" },
+            { src: "/projects/olist/sales-products.jpg", label: "Sales & Products" },
+            { src: "/projects/olist/logistics-sellers.png", label: "Logistics & SLA" },
+            { src: "/projects/olist/star-schema.png", label: "Star Schema" },
+          ],
+          highlights: [
+            { label: "Raw Records", value: "5.97M" },
+            { label: "Fact Sales Rows", value: "1.03M" },
+            { label: "Quality Checks", value: "30 / 30" },
+            { label: "CI Coverage", value: "96%" },
+          ],
+          github: "https://github.com/mostafamorad1/E-Commerce-Data-Integration-Analytics-Pipeline",
+          demoVideo: "https://youtu.be/UvAr8a-Oy34",
+        },
         {
           id: "chocolate-dashboard",
           title: "Chocolate Sales & Operational BI Dashboard",
@@ -1142,8 +1203,55 @@ export const portfolioContent: Record<Language, PortfolioContent> = {
         tools: "التقنيات المستخدمة",
         result: "النتائج والأثر المحقق",
         visitProject: "زيارة المشروع الحي",
+        viewCode: "الكود على GitHub",
+        watchDemo: "مشاهدة العرض التوضيحي",
+        viewDetails: "عرض التفاصيل الكاملة",
+        showLess: "إخفاء التفاصيل",
+        featuredBadge: "مشروع رئيسي",
+        expandImage: "تكبير الصورة",
       },
       items: [
+        {
+          id: "olist-data-pipeline",
+          title: "خط بيانات وتحليلات التجارة الإلكترونية (Olist Data Pipeline)",
+          tagline:
+            "خط معالجة بيانات متكامل بمعمارية Medallion يُدار عبر Apache Airflow 3.4، ومستودع PostgreSQL 16 Star Schema، ولوحة Power BI تنفيذية من 3 صفحات بالدولار",
+          problem:
+            "عانت ملفات سوق Olist البرازيلي الخام (~5.97 مليون صف عبر 9 جداول CSV) من مشاكل الترميز وفقدان الأصفار البادئة للرموز البريدية، وتكرار الإحداثيات الجغرافية، وفئات منتجات بالبرتغالية فقط، وتذبذب سعر صرف الريال البرازيلي، وتكرار معرّف العميل مع كل طلب—مما جعل التحليل المباشر غير دقيق وصعب التوسع التدريجي.",
+          role: "قائد الفريق · مهندس بيانات وذكاء أعمال (مشروع تخرج DEPI)",
+          solution:
+            "قدت فريقاً من 5 مهندسين في DEPI لبناء خط معالجة متكامل (Bronze → Silver → Gold) داخل حاويات Docker Compose وإدارته عبر Apache Airflow 3.4 (LocalExecutor). شمل الحل استخراجاً صارماً مع تحويل فوري للأسعار من BRL إلى USD عبر Frankfurter REST API (مع تخزين مؤقت وبديل محلي)، وعزل السجلات المرفوضة بأسبابها الدقيقة (data/rejected/)، وتحميلاً تدريجياً سريعاً على PostgreSQL 16 (TEMP TABLE + COPY + UPSERT)، و30 فحص جودة تلقائياً مع تنبيهات Telegram، واختبارات CI/CD عبر GitHub Actions، وتقرير Power BI من 3 صفحات بصيغة PBIP/TMDL ومعادلات DAX لصافي الإيرادات.",
+          tools: [
+            "Apache Airflow 3.4",
+            "Python & Pandas",
+            "PostgreSQL 16",
+            "Docker Compose",
+            "Power BI (PBIP/DAX)",
+            "PyArrow / Parquet",
+            "Star Schema",
+            "GitHub Actions CI/CD",
+            "pytest (96% cov)",
+            "Telegram Bot API",
+          ],
+          result:
+            "معالجة ~5.97 مليون سجل خام (2016–2025) وتحميلها تدريجياً في 1,031,196 صف مبيعات بمستودع البيانات ($23.84M صافي إيرادات بالدولار و0 تكرار عند إعادة التشغيل)، مع اجتياز 30/30 فحص جودة (مطابقة مدفوعات ≥98%) و77 اختباراً آلياً بنسبة تغطية ~96% شاملة اختبارات تكامل حية مع PostgreSQL.",
+          image: "/projects/olist/architecture.jpg",
+          gallery: [
+            { src: "/projects/olist/architecture.jpg", label: "المعمارية" },
+            { src: "/projects/olist/executive-overview.jpg", label: "اللوحة التنفيذية" },
+            { src: "/projects/olist/sales-products.jpg", label: "المبيعات والمنتجات" },
+            { src: "/projects/olist/logistics-sellers.png", label: "اللوجستيات والشحن" },
+            { src: "/projects/olist/star-schema.png", label: "مخطط Star Schema" },
+          ],
+          highlights: [
+            { label: "السجلات الخام", value: "5.97M" },
+            { label: "صفوف المبيعات", value: "1.03M" },
+            { label: "فحوصات الجودة", value: "30 / 30" },
+            { label: "تغطية الاختبارات", value: "96%" },
+          ],
+          github: "https://github.com/mostafamorad1/E-Commerce-Data-Integration-Analytics-Pipeline",
+          demoVideo: "https://youtu.be/UvAr8a-Oy34",
+        },
         {
           id: "chocolate-dashboard",
           title: "لوحة تحليلات مبيعات الشوكولاتة وذكاء الأعمال",
